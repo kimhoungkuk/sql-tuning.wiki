@@ -79,6 +79,8 @@ ORDER BY A.ORD_DATE, A.CUST_ID;
 
 ```
 CREATE INDEX ORDERS_CUST_IDX ON ORDERS(CUST_ID);
+- 이유 : 쿼리 실행시 옵티마이저에서  A.CUST_ID LIKE '100004%' 도 인지하기에  A.CUST_ID LIKE '100004%' 의 데이터 양이
+적으므로 인덱스를 잡아줌
 
 SELECT A.* , B.*
 FROM ORDERS A, CUSTOMER B
