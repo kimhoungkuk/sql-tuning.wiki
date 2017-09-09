@@ -116,3 +116,4 @@ FROM EMPS E, DEPTS D
 WHERE E.DEPT_NO = D.DEPT_NO
 AND E.DEPT_NO = 13
 ```
+conifer419@naver.com
