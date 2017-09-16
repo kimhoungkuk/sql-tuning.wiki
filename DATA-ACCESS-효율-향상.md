@@ -174,3 +174,62 @@ Statistics
           0  sorts (disk)
           6  rows processed
 ```
+
+> 각 조인 방식 성능 테스트 
+
+```
+SQL ID: dhsjq9ua52jh8 Plan Hash: 458505338
+
+SELECT /*+ USE_NL( D E ) */ * 
+FROM
+ EMPS E, DEPTS D WHERE E.DEPT_NO = D.DEPT_NO AND E.DEPT_NO BETWEEN 10 AND 15
+ 
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.01       0.01          0          0          0           0
+Execute      1      0.00       0.00          0          0          0           0
+Fetch        4      0.00       0.00          7         40          0          34
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        6      0.01       0.01          7         40          0          34
+
+Misses in library cache during parse: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 52  
+Number of plan statistics captured: 1
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+        34         34         34  NESTED LOOPS  (cr=40 pr=7 pw=0 time=1259 us cost=8 size=585 card=13)
+         5          5          5   TABLE ACCESS BY INDEX ROWID DEPTS (cr=7 pr=1 pw=0 time=417 us cost=2 size=57 card=3)
+         5          5          5    INDEX RANGE SCAN PK_DEPTS (cr=4 pr=1 pw=0 time=394 us cost=1 size=0 card=3)(object id 21680)
+        34         34         34   TABLE ACCESS FULL EMPS (cr=33 pr=6 pw=0 time=965 us cost=2 size=130 card=5)
+
+********************************************************************************
+
+SQL ID: fv6n131tkv9us Plan Hash: 2903603172
+
+SELECT /*+ LEADING(E) */ * 
+FROM
+ EMPS E, DEPTS D WHERE E.DEPT_NO = D.DEPT_NO AND E.DEPT_NO BETWEEN 10 AND 15
+ 
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute      1      0.00       0.00          0          0          0           0
+Fetch        4      0.00       0.00          0         13          0          34
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        6      0.00       0.00          0         13          0          34
+
+Misses in library cache during parse: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 52  
+Number of plan statistics captured: 1
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+        34         34         34  HASH JOIN  (cr=13 pr=0 pw=0 time=335 us cost=6 size=585 card=13)
+        34         34         34   TABLE ACCESS FULL EMPS (cr=6 pr=0 pw=0 time=114 us cost=3 size=910 card=35)
+         5          5          5   TABLE ACCESS BY INDEX ROWID DEPTS (cr=7 pr=0 pw=0 time=51 us cost=2 size=57 card=3)
+         5          5          5    INDEX RANGE SCAN PK_DEPTS (cr=4 pr=0 pw=0 time=57 us cost=1 size=0 card=3)(object id 21680)
+
+```
