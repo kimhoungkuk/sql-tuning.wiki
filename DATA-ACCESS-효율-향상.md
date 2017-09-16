@@ -118,9 +118,10 @@ AND E.DEPT_NO = 13
 ```
 > 강사님 이메일 주소 : conifer419@naver.com
 
-> SORT MERGE JOIN
+> SORT MERGE JOIN ( 데이터의 양을 보고 옵티마이저가 판단해서 JOIN 방식 실행 )
 
 ```
+-- 힌트로 SORT MERGE JOIN 유로 ( 힌트 없으면 HASH JOIN 실행 )
 SQL> SELECT /*+ USE_MERGE(D E) */ D.DNAME, E.EMPNO, E.ENAME, E.HIREDATE, E.SAL FROM DEPT D, EMP E WHERE D.DEPTNO = E.DEPTNO AND D.DEPTNO >= 20 AND E.SAL >= 1500;
 
 DNAME                             EMPNO ENAME                HIREDATE        SAL
