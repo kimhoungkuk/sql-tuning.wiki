@@ -116,4 +116,60 @@ FROM EMPS E, DEPTS D
 WHERE E.DEPT_NO = D.DEPT_NO
 AND E.DEPT_NO = 13
 ```
-conifer419@naver.com
+> 강사님 이메일 주소 : conifer419@naver.com
+
+> SORT MERGE JOIN
+
+```
+SQL> SELECT /*+ USE_MERGE(D E) */ D.DNAME, E.EMPNO, E.ENAME, E.HIREDATE, E.SAL FROM DEPT D, EMP E WHERE D.DEPTNO = E.DEPTNO AND D.DEPTNO >= 20 AND E.SAL >= 1500;
+
+DNAME                             EMPNO ENAME                HIREDATE        SAL
+---------------------------- ---------- -------------------- -------- ----------
+RESEARCH                           7566 JONES                81/04/02       2975
+RESEARCH                           7788 SCOTT                82/12/09       3000
+RESEARCH                           7902 FORD                 81/12/03       3000
+SALES                              7844 TURNER               81/09/08       1500
+SALES                              7499 ALLEN                81/02/20       1600
+SALES                              7698 BLAKE                81/05/01       2850
+
+6 rows selected.
+
+
+Execution Plan
+----------------------------------------------------------
+Plan hash value: 577819304
+
+----------------------------------------------------------------------------------------
+| Id  | Operation                    | Name    | Rows  | Bytes | Cost (%CPU)| Time     |
+----------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT             |         |    10 |   380 |     5  (20)| 00:00:01 |
+|   1 |  MERGE JOIN                  |         |    10 |   380 |     5  (20)| 00:00:01 |
+|   2 |   TABLE ACCESS BY INDEX ROWID| DEPT    |     4 |    52 |     2   (0)| 00:00:01 |
+|*  3 |    INDEX RANGE SCAN          | PK_DEPT |     4 |       |     1   (0)| 00:00:01 |
+|*  4 |   SORT JOIN                  |         |    11 |   275 |     3  (34)| 00:00:01 |
+|*  5 |    TABLE ACCESS FULL         | EMP     |    11 |   275 |     2   (0)| 00:00:01 |
+----------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   3 - access("D"."DEPTNO">=20)
+   4 - access("D"."DEPTNO"="E"."DEPTNO")
+       filter("D"."DEPTNO"="E"."DEPTNO")
+   5 - filter("E"."DEPTNO">=20 AND "E"."SAL">=1500)
+
+
+Statistics
+----------------------------------------------------------
+          0  recursive calls
+          0  db block gets
+          6  consistent gets
+          0  physical reads
+          0  redo size
+       1009  bytes sent via SQL*Net to client
+        524  bytes received via SQL*Net from client
+          2  SQL*Net roundtrips to/from client
+          1  sorts (memory)
+          0  sorts (disk)
+          6  rows processed
+```
